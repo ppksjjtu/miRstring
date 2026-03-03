@@ -1,0 +1,255 @@
+{
+  "cel-let-7": {
+    "id": "cel-let-7",
+    "length": 99,
+    "super_id": 0,
+    "pri_seq": "UACACUGUGGAUCCGGUGAGGUAGUAGGUUGUAUAGUUUGGAAUAUUACCACCGGUGAACUAUGCAAUUUUCUACCUUACCGGAGACAGAACUCUUCGA",
+    "pri_structure": ".....(.((..(((((((((((((.((((((((((((........(((((...))))))))))))))))).)))))))))))))..)).).........",
+    "pred": {
+      "s5": 16,
+      "e5": 37,
+      "s3": 59,
+      "e3": 80
+    },
+    "pred_prob": {
+      "s5": 0.999998927116394,
+      "e5": 0.9978378415107727,
+      "s3": 0.9818786978721619,
+      "e3": 0.6057373285293579
+    },
+    "pred_seq": {
+      "mature_5p": "UGAGGUAGUAGGUUGUAUAGUU",
+      "mature_3p": "CUAUGCAAUUUUCUACCUUACC"
+    }
+  },
+  "cel-lin-4": {
+    "id": "cel-lin-4",
+    "length": 94,
+    "super_id": 0,
+    "pri_seq": "AUGCUUCCGGCCUGUUCCCUGAGACCUCAAGUGUGAGUGUACUAUUGAUGCUUCACACCUGGGCUCUCCGGGUACCAGGACGGUUUGAGCAGAU",
+    "pri_structure": ".((((((((.((((..(((.((((.((((.(((((((.((((....).)))))))))).)))).)))).)))...)))).)))...)))))...",
+    "pred": {
+      "s5": 15,
+      "e5": 35,
+      "s3": 52,
+      "e3": 75
+    },
+    "pred_prob": {
+      "s5": 0.9936497807502747,
+      "e5": 0.43567556142807007,
+      "s3": 0.6058499217033386,
+      "e3": 0.9691547155380249
+    },
+    "pred_seq": {
+      "mature_5p": "UCCCUGAGACCUCAAGUGUGA",
+      "mature_3p": "UCACACCUGGGCUCUCCGGGUACC"
+    }
+  },
+  "cel-mir-1": {
+    "id": "cel-mir-1",
+    "length": 96,
+    "super_id": 0,
+    "pri_seq": "AAAGUGACCGUACCGAGCUGCAUACUUCCUUACAUGCCCAUACUAUAUCAUAAAUGGAUAUGGAAUGUAAAGAAGUAUGUAGAACGGGGUGGUAGU",
+    "pri_structure": "......((((..(((..(((((((((((.((((((..(((((((((.......)))).))))).)))))).)))))))))))..)))..))))...",
+    "pred": {
+      "s5": 20,
+      "e5": 41,
+      "s3": 60,
+      "e3": 81
+    },
+    "pred_prob": {
+      "s5": 0.9871599674224854,
+      "e5": 0.998907208442688,
+      "s3": 0.9980146884918213,
+      "e3": 0.6997753381729126
+    },
+    "pred_seq": {
+      "mature_5p": "CAUACUUCCUUACAUGCCCAUA",
+      "mature_3p": "UGGAAUGUAAAGAAGUAUGUAG"
+    }
+  },
+  "cel-mir-2": {
+    "id": "cel-mir-2",
+    "length": 98,
+    "super_id": 0,
+    "pri_seq": "UAAACAGUAUACAGAAAGCCAUCAAAGCGGUGGUUGAUGUGUUGCAAAUUAUGACUUUCAUAUCACAGCCAGCUUUGAUGUGCUGCCUGUUGCACUGU",
+    "pri_structure": "...(((((..((((..(((((((((((((((.((.((((((...((.....)).....)))))))).))).))))))))).)))..))))...)))))",
+    "pred": {
+      "s5": 18,
+      "e5": 40,
+      "s3": 60,
+      "e3": 82
+    },
+    "pred_prob": {
+      "s5": 0.5349401831626892,
+      "e5": 0.9541662335395813,
+      "s3": 0.9871117472648621,
+      "e3": 0.7553123831748962
+    },
+    "pred_seq": {
+      "mature_5p": "CCAUCAAAGCGGUGGUUGAUGUG",
+      "mature_3p": "UAUCACAGCCAGCUUUGAUGUGC"
+    }
+  },
+  "cel-mir-34": {
+    "id": "cel-mir-34",
+    "length": 97,
+    "super_id": 0,
+    "pri_seq": "CGGACAAUGCUCGAGAGGCAGUGUGGUUAGCUGGUUGCAUAUUUCCUUGACAACGGCUACCUUCACUGCCACCCCGAACAUGUCGUCCAUCUUUGAA",
+    "pri_structure": ".((((.(((.(((.(.(((((((.((.((((((.(((((........)).))))))))).)).)))))))..).))).)))...)))).........",
+    "pred": {
+      "s5": 15,
+      "e5": 36,
+      "s3": 52,
+      "e3": 73
+    },
+    "pred_prob": {
+      "s5": 0.9936200976371765,
+      "e5": 0.8268985748291016,
+      "s3": 0.4604990482330322,
+      "e3": 0.6001456379890442
+    },
+    "pred_seq": {
+      "mature_5p": "AGGCAGUGUGGUUAGCUGGUUG",
+      "mature_3p": "ACGGCUACCUUCACUGCCACCC"
+    }
+  },
+  "cel-mir-35": {
+    "id": "cel-mir-35",
+    "length": 97,
+    "super_id": 0,
+    "pri_seq": "UCUCGGAUCAGAUCGAGCCAUUGCUGGUUUCUUCCACAGUGGUACUUUCCAUUAGAACUAUCACCGGGUGGAAACUAGCAGUGGCUCGAUCUUUUCC",
+    "pri_structure": "....(((..(((((((((((((((((((((((.((.(.((((((.(((......))).)))))).))).)))))))))))))))))))))))..)))",
+    "pred": {
+      "s5": 21,
+      "e5": 43,
+      "s3": 60,
+      "e3": 81
+    },
+    "pred_prob": {
+      "s5": 0.8411300182342529,
+      "e5": 0.7469603419303894,
+      "s3": 0.9909823536872864,
+      "e3": 0.9839885830879211
+    },
+    "pred_seq": {
+      "mature_5p": "UGCUGGUUUCUUCCACAGUGGUA",
+      "mature_3p": "UCACCGGGUGGAAACUAGCAGU"
+    }
+  },
+  "cel-mir-36": {
+    "id": "cel-mir-36",
+    "length": 97,
+    "super_id": 0,
+    "pri_seq": "CACCGCUGUCGGGGAACCGCGCCAAUUUUCGCUUCAGUGCUAGACCAUCCAAAGUGUCUAUCACCGGGUGAAAAUUCGCAUGGGUCCCCGACGCGGA",
+    "pri_structure": "..((((.((((((((.(((.((.(((((((((((..(((.((((((.......).))))).))).))))))))))).)).))).)))))))))))).",
+    "pred": {
+      "s5": 22,
+      "e5": 43,
+      "s3": 58,
+      "e3": 78
+    },
+    "pred_prob": {
+      "s5": 0.5416989922523499,
+      "e5": 0.8636079430580139,
+      "s3": 0.9694992899894714,
+      "e3": 0.49764639139175415
+    },
+    "pred_seq": {
+      "mature_5p": "CAAUUUUCGCUUCAGUGCUAGA",
+      "mature_3p": "UAUCACCGGGUGAAAAUUCGC"
+    }
+  },
+  "cel-mir-37": {
+    "id": "cel-mir-37",
+    "length": 98,
+    "super_id": 0,
+    "pri_seq": "UUCUAGAAACCCUUGGACCAGUGUGGGUGUCCGUUGCGGUGCUACAUUCUCUAAUCUGUAUCACCGGGUGAACACUUGCAGUGGUCCUCGUGGUUUCU",
+    "pri_structure": "....((((((((..((((((.(((((((((.(..(.(((((.((((..........)))).))))).).).))))))))).))))))..).)))))))",
+    "pred": {
+      "s5": 24,
+      "e5": 45,
+      "s3": 58,
+      "e3": 79
+    },
+    "pred_prob": {
+      "s5": 0.8828228116035461,
+      "e5": 0.9289553761482239,
+      "s3": 0.7443822622299194,
+      "e3": 0.5796918869018555
+    },
+    "pred_seq": {
+      "mature_5p": "GGGUGUCCGUUGCGGUGCUACA",
+      "mature_3p": "UAUCACCGGGUGAACACUUGCA"
+    }
+  },
+  "cel-mir-38": {
+    "id": "cel-mir-38",
+    "length": 95,
+    "super_id": 0,
+    "pri_seq": "GUGAGCCAGGUCCUGUUCCGGUUUUUUCCGUGGUGAUAACGCAUCCAAAAGUCUCUAUCACCGGGAGAAAAACUGGAGUAGGACCUGUGACUCAU",
+    "pri_structure": "(((((((((((((((((((((((((((.(.((((((((..((........))...)))))))).).))))))))))))))))))))).).)))))",
+    "pred": {
+      "s5": 17,
+      "e5": 37,
+      "s3": 57,
+      "e3": 78
+    },
+    "pred_prob": {
+      "s5": 0.5902248024940491,
+      "e5": 0.9405584931373596,
+      "s3": 0.7139012217521667,
+      "e3": 0.8094692826271057
+    },
+    "pred_seq": {
+      "mature_5p": "CCGGUUUUUUCCGUGGUGAUA",
+      "mature_3p": "UCACCGGGAGAAAAACUGGAGU"
+    }
+  },
+  "cel-mir-39": {
+    "id": "cel-mir-39",
+    "length": 87,
+    "super_id": 0,
+    "pri_seq": "UAUACCGAGAGCCCAGCUGAUUUCGUCUUGGUAAUAAGCUCGUCAUUGAGAUUAUCACCGGGUGUAAAUCAGCUUGGCUCUGGUGUC",
+    "pri_structure": ".(((((.((((((.(((((((((((.((((((.((((.((((....)))).)))).)))))))).))))))))).))))))))))).",
+    "pred": {
+      "s5": 14,
+      "e5": 36,
+      "s3": 54,
+      "e3": 74
+    },
+    "pred_prob": {
+      "s5": 0.5393207669258118,
+      "e5": 0.5312132835388184,
+      "s3": 0.9758340120315552,
+      "e3": 0.6453155875205994
+    },
+    "pred_seq": {
+      "mature_5p": "AGCUGAUUUCGUCUUGGUAAUAA",
+      "mature_3p": "UCACCGGGUGUAAAUCAGCUU"
+    }
+  },
+  "cel-mir-40": {
+    "id": "cel-mir-40",
+    "length": 92,
+    "super_id": 0,
+    "pri_seq": "UCCUGUCCGCACCUCAGUGGAUGUAUGCCAUGAUGAUAAGAUAUCAGAAAUCCUAUCACCGGGUGUACAUCAGCUAAGGUGCGGGUACAGGU",
+    "pri_structure": ".(((((((((((((.(((.((((((((((.((.(((((.(((.......))).))))).)))))))))))).))).))))))))..))))).",
+    "pred": {
+      "s5": 17,
+      "e5": 39,
+      "s3": 55,
+      "e3": 75
+    },
+    "pred_prob": {
+      "s5": 0.5988309383392334,
+      "e5": 0.3588852286338806,
+      "s3": 0.4933517575263977,
+      "e3": 0.4675745368003845
+    },
+    "pred_seq": {
+      "mature_5p": "UGGAUGUAUGCCAUGAUGAUAAG",
+      "mature_3p": "UCACCGGGUGUACAUCAGCUA"
+    }
+  }
+}

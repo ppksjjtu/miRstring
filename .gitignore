@@ -1,0 +1,19 @@
+# large checkpoints / weights
+batch_out/
+checkpoint/
+checkpoints/
+*.pth
+*.pt
+*.bin
+*.ckpt
+*.tar
+*.tar.gz
+*.zip
+
+# logs / cache
+__pycache__/
+*.pyc
+*.log
+*.out
+*.err
+.ipynb_checkpoints/
