@@ -22,6 +22,7 @@ BATCH_SIZE="8"
 RUN_SPAN=1
 USE_AMP=1
 SUPER_ID="0"
+GUIDE_HEAD_CKPT=""
 
 usage() {
   cat <<USAGE
@@ -37,6 +38,7 @@ Options:
   --threshold <float>         Gate threshold (default: 0.5)
   --batch-size <int>          Span batch size (default: 8)
   --super-id <int>            super_id for infer_fasta (default: 0)
+  --guide-head-ckpt <path>    Optional guide arm head checkpoint (head.pth)
   --no-span                   Run gate only, skip span step
   --no-amp                    Disable AMP
   -h, --help                  Show help
@@ -54,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     --threshold) THRESHOLD="$2"; shift 2;;
     --batch-size) BATCH_SIZE="$2"; shift 2;;
     --super-id) SUPER_ID="$2"; shift 2;;
+    --guide-head-ckpt) GUIDE_HEAD_CKPT="$2"; shift 2;;
     --no-span) RUN_SPAN=0; shift;;
     --no-amp) USE_AMP=0; shift;;
     -h|--help) usage; exit 0;;
@@ -96,6 +99,9 @@ echo "[INFO] BACKBONE_CKPT=$BACKBONE_CKPT"
 echo "[INFO] HEAD_CKPT=$HEAD_CKPT"
 echo "[INFO] DEVICE=$DEVICE"
 echo "[INFO] OUTDIR=$OUTDIR"
+if [[ -n "$GUIDE_HEAD_CKPT" ]]; then
+  echo "[INFO] GUIDE_HEAD_CKPT=$GUIDE_HEAD_CKPT"
+fi
 
 AMP_FLAG=""
 if [[ "$USE_AMP" -eq 1 && "$DEVICE" == "cuda" ]]; then
@@ -103,7 +109,11 @@ if [[ "$USE_AMP" -eq 1 && "$DEVICE" == "cuda" ]]; then
 fi
 
 if [[ "$RUN_SPAN" -eq 1 ]]; then
-  SPAN_CMD="python infer_fasta.py --ckpt {backbone_ckpt} --fasta {fasta} --out ${OUTDIR}/demo.infer.json --device ${DEVICE} --super_id ${SUPER_ID} --batch_size ${BATCH_SIZE}"
+  GUIDE_FLAG=""
+  if [[ -n "$GUIDE_HEAD_CKPT" ]]; then
+    GUIDE_FLAG=" --guide_head_ckpt ${GUIDE_HEAD_CKPT}"
+  fi
+  SPAN_CMD="python infer_fasta.py --ckpt {backbone_ckpt} --fasta {fasta} --out ${OUTDIR}/demo.infer.json --device ${DEVICE} --super_id ${SUPER_ID} --batch_size ${BATCH_SIZE}${GUIDE_FLAG}"
   echo "[INFO] Running gate + span linked demo..."
   python gate_then_span.py \
     --fasta "$FASTA" \

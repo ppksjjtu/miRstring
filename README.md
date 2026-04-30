@@ -229,6 +229,9 @@ bash scripts/run_demo.sh --device cpu --no-amp
 
 # 仅跑 gate，不联动 span
 bash scripts/run_demo.sh --no-span
+
+# 联动 span 时增加 guide head（输出会带 guide_pred 字段）
+bash scripts/run_demo.sh --guide-head-ckpt checkpoints/head.pth
 ```
 
 
@@ -282,13 +285,15 @@ python gate_then_span.py \
 
 ### 作用
 
-对 FASTA 序列直接做 span 预测，输出 JSON（每条序列含 5p/3p 起止、概率、预测片段）。
+对 FASTA 序列直接做 span 预测，输出 JSON（每条序列含 5p/3p 起止、概率、预测片段）。  
+若额外提供 `--guide_head_ckpt`，会在同一个输出 JSON 中追加 guide/star 判定结果。
 
 ### 参数表
 
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---:|---|---|
 | `--ckpt` | str | 是 | - | 模型 checkpoint |
+| `--guide_head_ckpt` | str | 否 | `None` | guide arm 分类 head（如 `head.pth`） |
 | `--fasta` | str | 是 | - | 输入 FASTA |
 | `--out` | str | 是 | - | 输出 JSON 路径 |
 | `--super_id` | int | 是 | - | 超类 ID（脚本要求用户显式提供） |
@@ -303,6 +308,19 @@ python infer_fasta.py \
   --ckpt checkpoints/best_model.pth \
   --fasta example_111.fa \
   --out aaa.json \
+  --super_id 0 \
+  --device cuda \
+  --batch_size 8
+```
+
+带 guide arm 判定的示例：
+
+```bash
+python infer_fasta.py \
+  --ckpt checkpoints/best_model.pth \
+  --guide_head_ckpt checkpoints/head.pth \
+  --fasta example_111.fa \
+  --out aaa.with_guide.json \
   --super_id 0 \
   --device cuda \
   --batch_size 8
@@ -582,6 +600,39 @@ python bubble_simplified.py \
 - `pred_prob`: 对应位置 softmax 概率
 - `pred_seq`: `mature_5p`, `mature_3p`
 
+当提供 `--guide_head_ckpt` 时，还会额外包含：
+
+- `guide_pred`
+  - `guide_is_5p_prob`: guide 是 5p 的概率
+  - `guide_is_3p_prob`: guide 是 3p 的概率（`1 - guide_is_5p_prob`）
+  - `guide_arm`: `"5p"` 或 `"3p"`
+  - `star_arm`: 与 `guide_arm` 相对的另一条臂
+  - `guide_seq`: 被判定为 guide 的成熟序列（来自 `pred_seq`）
+  - `star_seq`: 被判定为 star 的成熟序列（来自 `pred_seq`）
+
+示例（单条记录结构）：
+
+```json
+{
+  "id": "seq1",
+  "length": 112,
+  "super_id": 0,
+  "pri_seq": "...",
+  "pri_structure": "...",
+  "pred": { "s5": 12, "e5": 33, "s3": 70, "e3": 91 },
+  "pred_prob": { "s5": 0.92, "e5": 0.88, "s3": 0.81, "e3": 0.79 },
+  "pred_seq": { "mature_5p": "UGAG...", "mature_3p": "ACCU..." },
+  "guide_pred": {
+    "guide_is_5p_prob": 0.87,
+    "guide_is_3p_prob": 0.13,
+    "guide_arm": "5p",
+    "star_arm": "3p",
+    "guide_seq": "UGAG...",
+    "star_seq": "ACCU..."
+  }
+}
+```
+
 ### 3) batch_ami_pipeline 输出
 
 每个 ami 生成两类文件：
@@ -730,5 +781,3 @@ python scripts/check_env.py --checkpoints-dir checkpoints --required best_model.
 ```
 
 ---
-
-
