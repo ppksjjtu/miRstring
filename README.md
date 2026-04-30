@@ -17,7 +17,7 @@
 - [Installation (Conda)](#installation-conda)
 - [Download checkpoints (Release assets)](#download-checkpoints-release-assets)
 - [Quickstart](#quickstart)
-- [Minimal Example（用 111.fa）](#minimal-example用-111fa)
+- [Minimal Example（用 example_111.fa）](#minimal-example用-example_111fa)
 - [Detailed Usage（逐脚本参数说明）](#detailed-usage逐脚本参数说明)
   - [1) gate_then_span.py](#1-gate_then_spanpy)
   - [2) infer_fasta.py](#2-infer_fastapy)
@@ -27,7 +27,7 @@
   - [Workflow A: gate_then_span 基础用法](#workflow-a-gate_then_span-基础用法)
   - [Workflow B: infer_fasta 基础用法](#workflow-b-infer_fasta-基础用法)
   - [Workflow C: gate_then_span + span_cmd 联动](#workflow-c-gate_then_span--span_cmd-联动)
-  - [Workflow D: amiRNA 端到端批处理（必须两步）](#workflow-d-amirna-端到端批处理必须两步)
+  - [Workflow D: amiRNA 端到端批处理（一键脚本）](#workflow-d-amirna-端到端批处理一键脚本)
 - [Outputs（文件与字段解释）](#outputs文件与字段解释)
 - [CPU fallback 示例](#cpu-fallback-示例)
 - [Best Practices（权重与 Git）](#best-practices权重与-git)
@@ -64,12 +64,14 @@ miRstring/
 ├── batch_ami_pipeline.py
 ├── modeling_rinal_min.py
 ├── utils_premirna_binary.py
-├── 111.fa                                      # 最小可跑示例 FASTA
+├── example_111.fa                                      # 最小可跑示例 FASTA
 ├── plant_conserved.m2_pri.nonstarU_21nt.json  # ami 批处理输入示例
-├── ami7.txt                                    # ami 列表示例
+├── example_ami7.txt                                    # ami 列表示例
 ├── gate_then_span_out/                         # 示例输出目录
 └── scripts/
-    └── download_checkpoints.bat
+    ├── download_checkpoints.bat
+    ├── run_demo.sh
+    └── run_ami_e2e.sh
 ```
 
 ---
@@ -156,30 +158,30 @@ REPO=<owner/repo> TAG=<tag> OUT_DIR=checkpoints bash scripts/download_checkpoint
 
 ## Quickstart
 
-最短可复制流程（以 `111.fa` 为例）：
+最短可复制流程（以 `example_111.fa` 为例）：
 
 ```bash
 conda activate miRstring
 mkdir -p checkpoints
 # 手动放置 checkpoints/best_model.pth 和 checkpoints/best_head.pth
-python gate_then_span.py --fasta 111.fa --backbone-ckpt checkpoints/best_model.pth --head-ckpt checkpoints/best_head.pth --outdir gate_then_span_out --device cuda --threshold 0.5 --amp
+python gate_then_span.py --fasta example_111.fa --backbone-ckpt checkpoints/best_model.pth --head-ckpt checkpoints/best_head.pth --outdir gate_then_span_out --device cuda --threshold 0.5 --amp
 ```
 
 如果你只想直接跑 span 推理：
 
 ```bash
-python infer_fasta.py --ckpt checkpoints/best_model.pth --fasta 111.fa --out out.json --super_id 0 --device cuda --batch_size 8
+python infer_fasta.py --ckpt checkpoints/best_model.pth --fasta example_111.fa --out out.json --super_id 0 --device cuda --batch_size 8
 ```
 
 ---
 
-## Minimal Example（用 111.fa）
+## Minimal Example（用 example_111.fa）
 
 ### Example 1：Gate + Span（两步串联）
 
 ```bash
 python gate_then_span.py \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --backbone-ckpt checkpoints/best_model.pth \
   --head-ckpt checkpoints/best_head.pth \
   --outdir gate_then_span_out \
@@ -194,7 +196,7 @@ python gate_then_span.py \
 ```bash
 python infer_fasta.py \
   --ckpt checkpoints/best_model.pth \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --out 111.json \
   --super_id 0 \
   --device cuda \
@@ -265,7 +267,7 @@ bash scripts/run_demo.sh --no-span
 
 ```bash
 python gate_then_span.py \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --backbone-ckpt checkpoints/best_model.pth \
   --head-ckpt checkpoints/best_head.pth \
   --outdir gate \
@@ -299,7 +301,7 @@ python gate_then_span.py \
 ```bash
 python infer_fasta.py \
   --ckpt checkpoints/best_model.pth \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --out aaa.json \
   --super_id 0 \
   --device cuda \
@@ -380,7 +382,7 @@ python bubble_simplified.py \
 ```bash
 python batch_ami_pipeline.py \
   --in_json plant_conserved.m2_pri.nonstarU_21nt.json \
-  --ami_file ami7.txt \
+  --ami_file example_ami7.txt \
   --out_dir batch_out \
   --max_k 8 \
   --rnafold_batch 256 \
@@ -397,7 +399,7 @@ python batch_ami_pipeline.py \
 
 ```bash
 python gate_then_span.py \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --backbone-ckpt best_model.pth \
   --head-ckpt best_head.pth \
   --outdir gate\
@@ -424,7 +426,7 @@ python gate_then_span.py \
 ```bash
 python infer_fasta.py \
   --ckpt best_model.pth \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --out  aaa.json \
   --super_id 0 \
   --device cuda \
@@ -442,7 +444,7 @@ python infer_fasta.py \
 
 ```bash
 python gate_then_span.py \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --backbone-ckpt best_model.pth \
   --head-ckpt best_head.pth \
   --outdir gate_then_span_out \
@@ -479,14 +481,28 @@ python infer_fasta.py --ckpt checkpoints/best_model.pth --fasta gate_then_span_o
 
 ---
 
-## Workflow D: amiRNA 端到端批处理（必须两步）
+## Workflow D: amiRNA 端到端批处理（一键脚本）
 
-## Step 1: 用 `batch_ami_pipeline.py` 生成带 bubblefold 的 JSON
+## 推荐：一步完成（新脚本）
+
+```bash
+bash scripts/run_ami_e2e.sh \
+  --in-json plant_conserved.m2_pri.nonstarU_21nt.json \
+  --ami-file example_ami7.txt \
+  --ckpt checkpoints/best_model.pth \
+  --out-dir ami_e2e_out
+```
+
+该脚本会自动串联 `batch_ami_pipeline.py` + `bubble_simplified.py`，输出 Step1/Step2 全部结果。
+
+## 兼容：手动两步模式（高级用户）
+
+### Step 1: 用 `batch_ami_pipeline.py` 生成带 bubblefold 的 JSON
 
 ```bash
 nohup python batch_ami_pipeline.py \
   --in_json plant_conserved.m2_pri.nonstarU_21nt.json \
-  --ami_file ami7.txt \
+  --ami_file example_ami7.txt \
   --out_dir batch_out \
   --max_k 8 \
   --rnafold_batch 256 \
@@ -595,7 +611,7 @@ python bubble_simplified.py \
 
 ```bash
 python gate_then_span.py \
-  --fasta 111.fa \
+  --fasta example_111.fa \
   --backbone-ckpt checkpoints/best_model.pth \
   --head-ckpt checkpoints/best_head.pth \
   --outdir gate_cpu \

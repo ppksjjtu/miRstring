@@ -9,9 +9,9 @@ set -euo pipefail
 # 用法：
 #   bash scripts/run_demo.sh
 #   bash scripts/run_demo.sh --device cpu --no-amp
-#   bash scripts/run_demo.sh --fasta 111.fa --outdir demo_out --checkpoints-dir checkpoints
+#   bash scripts/run_demo.sh --fasta example_111.fa --outdir demo_out --checkpoints-dir checkpoints
 
-FASTA="111.fa"
+FASTA="example_111.fa"
 OUTDIR="demo_out"
 CHECKPOINTS_DIR="checkpoints"
 BACKBONE_CKPT=""
@@ -28,7 +28,7 @@ usage() {
 Usage: bash scripts/run_demo.sh [options]
 
 Options:
-  --fasta <path>              Input fasta (default: 111.fa)
+  --fasta <path>              Input fasta (default: example_111.fa)
   --outdir <path>             Output directory (default: demo_out)
   --checkpoints-dir <path>    Checkpoint folder (default: checkpoints)
   --backbone-ckpt <path>      Override backbone checkpoint path
