@@ -16,7 +16,8 @@ miRstring/
 ├── bubble_simplified.py           # score and select amiRNA candidates
 ├── example_111.fa                 # small FASTA example
 ├── example_ami7.txt               # example amiRNA list
-├── plant_conserved.m2_pri.nonstarU_21nt.json
+├── viridiplantae_scaffold.json      # plant scaffold JSON
+├── metazoa_scaffold.json           # animal scaffold JSON
 └── checkpoints/                   # put model .pth files here
 ```
 
@@ -95,15 +96,18 @@ Key parameters:
 
 ```bash
 bash scripts/run_ami_e2e.sh \
-  --in-json plant_conserved.m2_pri.nonstarU_21nt.json \
+  --mode viridiplantae \
   --ami-file example_ami7.txt \
   --out-dir ami_e2e_out \
   --device cuda
 ```
 
+Use `--mode metazoa` to run the animal scaffold instead.
+
 Key parameters:
 
-- `--in-json`: input pri-miRNA JSON.
+- `--mode`: scaffold mode, either `viridiplantae` (uses `viridiplantae_scaffold.json`) or `metazoa` (uses `metazoa_scaffold.json`).
+- `--in-json`: optional custom pri-miRNA JSON; when set, it overrides `--mode`.
 - `--ami-file`: amiRNA sequence list.
 - `--out-dir`: output folder.
 - `--max-k`: maximum bubble count to keep during candidate generation.
