@@ -5,7 +5,8 @@ set -euo pipefail
 # 1) batch_ami_pipeline.py 生成 bubble JSON
 # 2) bubble_simplified.py 推理并导出筛选结果
 
-IN_JSON="plant_conserved.m2_pri.nonstarU_21nt.json"
+MODE="viridiplantae"
+IN_JSON=""
 AMI_FILE="example_ami7.txt"
 CKPT="checkpoints/best_model.pth"
 OUT_DIR="ami_e2e_out"
@@ -25,7 +26,8 @@ usage() {
 Usage: bash scripts/run_ami_e2e.sh [options]
 
 Options:
-  --in-json <path>           输入 pri JSON（default: plant_conserved.m2_pri.nonstarU_21nt.json）
+  --mode <name>             选择 scaffold 模式：viridiplantae 或 metazoa（default: viridiplantae）
+  --in-json <path>           自定义输入 pri JSON（可选；设置后覆盖 --mode）
   --ami-file <path>          ami 列表文件（default: example_ami7.txt）
   --ckpt <path>              模型 checkpoint（default: checkpoints/best_model.pth）
   --out-dir <path>           输出目录（default: ami_e2e_out）
@@ -45,6 +47,7 @@ USAGE
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --mode) MODE="$2"; shift 2;;
     --in-json) IN_JSON="$2"; shift 2;;
     --ami-file) AMI_FILE="$2"; shift 2;;
     --ckpt) CKPT="$2"; shift 2;;
@@ -63,6 +66,26 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1"; usage; exit 2;;
   esac
 done
+
+if [[ -z "$IN_JSON" ]]; then
+  case "$MODE" in
+    viridiplantae) IN_JSON="viridiplantae_scaffold.json";;
+    metazoa) IN_JSON="metazoa_scaffold.json";;
+    *)
+      echo "Unknown mode: $MODE (expected: viridiplantae or metazoa)" >&2
+      usage
+      exit 2
+      ;;
+  esac
+fi
+
+if [[ ! -f "$IN_JSON" ]]; then
+  echo "[ERROR] Input JSON not found: $IN_JSON" >&2
+  exit 1
+fi
+
+echo "[CONFIG] mode=$MODE"
+echo "[CONFIG] in_json=$IN_JSON"
 
 mkdir -p "$OUT_DIR"
 

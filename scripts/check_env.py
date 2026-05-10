@@ -80,7 +80,7 @@ def main() -> int:
     ap.add_argument(
         "--sample-files",
         nargs="*",
-        default=["111.fa", "ami7.txt", "plant_conserved.m2_pri.nonstarU_21nt.json"],
+        default=["example_111.fa", "example_ami7.txt", "viridiplantae_scaffold.json", "metazoa_scaffold.json"],
         help="optional sample input files to verify",
     )
     ap.add_argument("--skip-runtime", action="store_true", help="skip runtime dependency checks")
