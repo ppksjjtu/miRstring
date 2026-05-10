@@ -5,13 +5,13 @@
 check_env.py
 
 自动校验运行环境与 checkpoint 文件存在性：
-- 必需文件（默认 best_model.pth / best_head.pth）
+- 必需文件（默认 best_model.pth / best_head_qua.pth / best_head_guide.pth）
 - 常用输入样例文件（可选）
 - 可选依赖探测（torch / RNA / RNAfold）
 
 用法示例：
   python scripts/check_env.py
-  python scripts/check_env.py --checkpoints-dir checkpoints --required best_model.pth best_head.pth
+  python scripts/check_env.py --checkpoints-dir checkpoints --required best_model.pth best_head_qua.pth best_head_guide.pth
   python scripts/check_env.py --strict
 """
 
@@ -74,7 +74,7 @@ def main() -> int:
     ap.add_argument(
         "--required",
         nargs="+",
-        default=["best_model.pth", "best_head.pth"],
+        default=["best_model.pth", "best_head_qua.pth", "best_head_guide.pth"],
         help="required checkpoint filenames under --checkpoints-dir",
     )
     ap.add_argument(

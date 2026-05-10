@@ -5,10 +5,10 @@ set -euo pipefail
 # Linux/macOS checkpoint downloader.
 #
 # Defaults can be overridden by env vars:
-#   REPO=owner/repo TAG=v0.1.0 OUT_DIR=checkpoints ./scripts/download_checkpoints.sh
+#   REPO=owner/repo TAG=v0.2.0 OUT_DIR=checkpoints ./scripts/download_checkpoints.sh
 
 REPO="${REPO:-ppksjjtu/miRNA}"
-TAG="${TAG:-v0.1.0}"
+TAG="${TAG:-v0.2.0}"
 OUT_DIR="${OUT_DIR:-checkpoints}"
 EXTRACT_DIR="${EXTRACT_DIR:-.}"
 
