@@ -16,13 +16,13 @@ OUTDIR="demo_out"
 CHECKPOINTS_DIR="checkpoints"
 BACKBONE_CKPT=""
 HEAD_CKPT=""
+GUIDE_HEAD_CKPT=""
 DEVICE=""
 THRESHOLD="0.5"
 BATCH_SIZE="8"
 RUN_SPAN=1
 USE_AMP=1
 SUPER_ID="0"
-GUIDE_HEAD_CKPT=""
 
 usage() {
   cat <<USAGE
@@ -38,7 +38,7 @@ Options:
   --threshold <float>         Gate threshold (default: 0.5)
   --batch-size <int>          Span batch size (default: 8)
   --super-id <int>            super_id for infer_fasta (default: 0)
-  --guide-head-ckpt <path>    Optional guide arm head checkpoint (head.pth)
+  --guide-head-ckpt <path>    Override guide arm head checkpoint path
   --no-span                   Run gate only, skip span step
   --no-amp                    Disable AMP
   -h, --help                  Show help
@@ -68,7 +68,10 @@ if [[ -z "$BACKBONE_CKPT" ]]; then
   BACKBONE_CKPT="${CHECKPOINTS_DIR}/best_model.pth"
 fi
 if [[ -z "$HEAD_CKPT" ]]; then
-  HEAD_CKPT="${CHECKPOINTS_DIR}/best_head.pth"
+  HEAD_CKPT="${CHECKPOINTS_DIR}/best_head_qua.pth"
+fi
+if [[ -z "$GUIDE_HEAD_CKPT" ]]; then
+  GUIDE_HEAD_CKPT="${CHECKPOINTS_DIR}/best_head_guide.pth"
 fi
 
 if [[ -z "$DEVICE" ]]; then
@@ -91,7 +94,7 @@ mkdir -p "$OUTDIR"
 echo "[INFO] Running environment checks..."
 python scripts/check_env.py \
   --checkpoints-dir "$CHECKPOINTS_DIR" \
-  --required "$(basename "$BACKBONE_CKPT")" "$(basename "$HEAD_CKPT")" \
+  --required "$(basename "$BACKBONE_CKPT")" "$(basename "$HEAD_CKPT")" "$(basename "$GUIDE_HEAD_CKPT")" \
   --strict
 
 echo "[INFO] FASTA=$FASTA"
@@ -99,9 +102,7 @@ echo "[INFO] BACKBONE_CKPT=$BACKBONE_CKPT"
 echo "[INFO] HEAD_CKPT=$HEAD_CKPT"
 echo "[INFO] DEVICE=$DEVICE"
 echo "[INFO] OUTDIR=$OUTDIR"
-if [[ -n "$GUIDE_HEAD_CKPT" ]]; then
-  echo "[INFO] GUIDE_HEAD_CKPT=$GUIDE_HEAD_CKPT"
-fi
+echo "[INFO] GUIDE_HEAD_CKPT=$GUIDE_HEAD_CKPT"
 
 AMP_FLAG=""
 if [[ "$USE_AMP" -eq 1 && "$DEVICE" == "cuda" ]]; then
@@ -109,16 +110,14 @@ if [[ "$USE_AMP" -eq 1 && "$DEVICE" == "cuda" ]]; then
 fi
 
 if [[ "$RUN_SPAN" -eq 1 ]]; then
-  GUIDE_FLAG=""
-  if [[ -n "$GUIDE_HEAD_CKPT" ]]; then
-    GUIDE_FLAG=" --guide_head_ckpt ${GUIDE_HEAD_CKPT}"
-  fi
+  GUIDE_FLAG=" --guide_head_ckpt ${GUIDE_HEAD_CKPT}"
   SPAN_CMD="python infer_fasta.py --ckpt {backbone_ckpt} --fasta {fasta} --out ${OUTDIR}/demo.infer.json --device ${DEVICE} --super_id ${SUPER_ID} --batch_size ${BATCH_SIZE}${GUIDE_FLAG}"
   echo "[INFO] Running gate + span linked demo..."
   python gate_then_span.py \
     --fasta "$FASTA" \
     --backbone-ckpt "$BACKBONE_CKPT" \
     --head-ckpt "$HEAD_CKPT" \
+    --guide-head-ckpt "$GUIDE_HEAD_CKPT" \
     --outdir "$OUTDIR" \
     --device "$DEVICE" \
     --threshold "$THRESHOLD" \
@@ -130,9 +129,11 @@ else
     --fasta "$FASTA" \
     --backbone-ckpt "$BACKBONE_CKPT" \
     --head-ckpt "$HEAD_CKPT" \
+    --guide-head-ckpt "$GUIDE_HEAD_CKPT" \
     --outdir "$OUTDIR" \
     --device "$DEVICE" \
     --threshold "$THRESHOLD" \
+    --no-span \
     $AMP_FLAG
 fi
 

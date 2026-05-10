@@ -33,6 +33,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+DEFAULT_CKPT = "checkpoints/best_model.pth"
+
 import torch
 from torch.utils.data import Dataset, DataLoader
 
@@ -699,7 +701,7 @@ def select_top_candidates(
 # ----------------------------
 def _build_cli_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="bubble simplified pipeline (modeling_rinal_min backend)")
-    p.add_argument("--ckpt", type=str, required=True, help="模型 checkpoint 路径（best_model.pth）")
+    p.add_argument("--ckpt", type=str, default=DEFAULT_CKPT, help=f"model checkpoint path (default: {DEFAULT_CKPT})")
 
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--input-json", type=str, default=None, help="原始 bubblefold json（未 dual_ready）")
@@ -724,6 +726,12 @@ def _build_cli_parser() -> argparse.ArgumentParser:
 
 def _main_cli() -> None:
     args = _build_cli_parser().parse_args()
+
+    if not Path(args.ckpt).is_file():
+        raise FileNotFoundError(
+            f"--ckpt not found: {args.ckpt}. "
+            "Place best_model.pth under checkpoints/ or pass an explicit path."
+        )
 
     results = run_inference_pipeline(
         ckpt_path=args.ckpt,

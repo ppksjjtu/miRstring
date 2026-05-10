@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import argparse, json, subprocess
+from pathlib import Path
 from typing import List, Tuple, Dict, Any
 
 import torch
@@ -10,6 +11,9 @@ import torch.nn.functional as F
 from tqdm import tqdm
 
 from modeling_rinal_min import CFG_MODEL, load_model_checkpoint
+
+DEFAULT_CKPT = "checkpoints/best_model.pth"
+DEFAULT_GUIDE_HEAD_CKPT = "checkpoints/best_head_guide.pth"
 
 NUC_VOCAB = {"A": 1, "C": 2, "G": 3, "U": 4, "N": 5}
 STRUCT_VOCAB = {".": 1, "(": 2, ")": 3}
@@ -218,16 +222,26 @@ def load_guide_head(guide_head_ckpt: str, device: torch.device):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--guide_head_ckpt", default=None, help="guide arm head checkpoint (head.pth)")
+    ap.add_argument("--ckpt", default=DEFAULT_CKPT, help=f"model checkpoint (default: {DEFAULT_CKPT})")
+    ap.add_argument("--guide_head_ckpt", default=DEFAULT_GUIDE_HEAD_CKPT, help=f"guide arm head checkpoint (default: {DEFAULT_GUIDE_HEAD_CKPT})")
     ap.add_argument("--fasta", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--super_id", type=int, required=True)
+    ap.add_argument("--super_id", type=int, default=0, help="model super_id / crop id (default: 0)")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--batch_size", type=int, default=8)
     ap.add_argument("--max_len", type=int, default=1022)
     args = ap.parse_args()
 
+    if not Path(args.ckpt).is_file():
+        raise FileNotFoundError(
+            f"--ckpt not found: {args.ckpt}. "
+            "Place best_model.pth under checkpoints/ or pass an explicit path."
+        )
+    if args.guide_head_ckpt and not Path(args.guide_head_ckpt).is_file():
+        raise FileNotFoundError(
+            f"--guide_head_ckpt not found: {args.guide_head_ckpt}. "
+            "Place best_head_guide.pth under checkpoints/ or pass an explicit path."
+        )
     device = torch.device(args.device)
     model = load_model_checkpoint(args.ckpt, cfg_model=CFG_MODEL, device=str(device))
     model.eval()

@@ -13,7 +13,7 @@ Requirements:
 - Your binary gate training artifacts in the same folder:
   - modeling_rinal_min.py
   - utils_premirna_binary.py
-  - a trained head checkpoint (best_head.pth)
+  - a trained precursor/gate head checkpoint (best_head_qua.pth)
 - ViennaRNA available either as:
   - Python module `RNA` (preferred), OR
   - CLI binary `RNAfold` in PATH
@@ -30,6 +30,11 @@ import shlex
 import argparse
 import subprocess
 from pathlib import Path
+
+DEFAULT_BACKBONE_CKPT = "checkpoints/best_model.pth"
+DEFAULT_HEAD_CKPT = "checkpoints/best_head_qua.pth"
+DEFAULT_GUIDE_HEAD_CKPT = "checkpoints/best_head_guide.pth"
+DEFAULT_SPAN_OUT = "span.json"
 from typing import List, Tuple, Dict, Optional
 
 import torch
@@ -228,8 +233,9 @@ def main():
     ap = argparse.ArgumentParser()
 
     ap.add_argument("--fasta", required=True, help="input fasta (one or many sequences)")
-    ap.add_argument("--backbone-ckpt", required=True, help="span backbone checkpoint (same backbone as gate training)")
-    ap.add_argument("--head-ckpt", required=True, help="trained binary head checkpoint (best_head.pth)")
+    ap.add_argument("--backbone-ckpt", default=DEFAULT_BACKBONE_CKPT, help=f"span backbone checkpoint (default: {DEFAULT_BACKBONE_CKPT})")
+    ap.add_argument("--head-ckpt", default=DEFAULT_HEAD_CKPT, help=f"trained precursor/gate head checkpoint (default: {DEFAULT_HEAD_CKPT})")
+    ap.add_argument("--guide-head-ckpt", default=DEFAULT_GUIDE_HEAD_CKPT, help=f"guide arm head checkpoint used by the default span command (default: {DEFAULT_GUIDE_HEAD_CKPT})")
 
     ap.add_argument("--outdir", default="gate_then_span_out", help="output directory")
     ap.add_argument("--device", default="cuda", help="cuda|cpu")
@@ -237,6 +243,7 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.5, help="gate threshold on prob(pre-miRNA)")
     ap.add_argument("--batch-size", type=int, default=64, help="batch size for gate inference")
     ap.add_argument("--max-len", type=int, default=250, help="truncate sequences longer than this")
+    ap.add_argument("--no-span", action="store_true", help="run gate only and skip span inference")
 
     # RNAfold options
     ap.add_argument("--fold-backend", default="auto", choices=["auto", "python", "cmd"],
@@ -246,14 +253,14 @@ def main():
     ap.add_argument("--save-folded", action="store_true", help="save folded seq/struct/mfe to outdir/folded.tsv")
 
     # span-cmd: a shell command template to run span inference on accepted.fasta
-    # available placeholders: {fasta} {outdir} {backbone_ckpt}
+    # available placeholders: {fasta} {outdir} {backbone_ckpt} {guide_head_ckpt}
     ap.add_argument(
         "--span-cmd",
         default="",
         help=(
             "shell command template to run span inference when pass gate. "
-            "Use placeholders: {fasta} {outdir} {backbone_ckpt}. "
-            "Example: \"python infer_fasta.py --ckpt {backbone_ckpt} --fasta {fasta} --out {outdir}/span.json\""
+            "Use placeholders: {fasta} {outdir} {backbone_ckpt} {guide_head_ckpt}. "
+            "If omitted, runs infer_fasta.py with the default backbone checkpoint."
         ),
     )
 
@@ -310,6 +317,16 @@ def main():
             ))
 
     # 3) Load backbone + head
+    required_ckpts = [("--backbone-ckpt", args.backbone_ckpt), ("--head-ckpt", args.head_ckpt)]
+    if not args.no_span:
+        required_ckpts.append(("--guide-head-ckpt", args.guide_head_ckpt))
+    for ckpt_arg, ckpt_path in required_ckpts:
+        if not Path(ckpt_path).is_file():
+            raise FileNotFoundError(
+                f"{ckpt_arg} not found: {ckpt_path}. "
+                "Place best_model.pth, best_head_qua.pth, and best_head_guide.pth under checkpoints/ or pass explicit paths."
+            )
+
     backbone = load_model_checkpoint(args.backbone_ckpt, CFG_MODEL, device=args.device)
 
     payload = torch.load(args.head_ckpt, map_location="cpu")
@@ -373,19 +390,26 @@ def main():
     accepted_fa = outdir / "accepted.fasta"
     write_fasta(kept, str(accepted_fa))
 
-    # 5) run span inference if span-cmd provided
-    if args.span_cmd.strip():
-        cmd = args.span_cmd.format(
-            fasta=str(accepted_fa),
-            outdir=str(outdir),
-            backbone_ckpt=str(args.backbone_ckpt),
-        )
-        run_shell(cmd, check=True)
-        print(f"[DONE] span inference finished. accepted_fasta={accepted_fa}")
-    else:
-        print("[NOTE] span-cmd not provided. Gate finished, but span inference not executed.")
+    # 5) run span inference
+    if args.no_span:
+        print("[NOTE] --no-span set. Gate finished, but span inference was skipped.")
         print(f"       accepted_fasta={accepted_fa}")
-        print("       Provide --span-cmd to run your span inference automatically.")
+        return 0
+
+    span_template = args.span_cmd.strip() or (
+        f"python infer_fasta.py --ckpt {{backbone_ckpt}} --fasta {{fasta}} --out {{outdir}}/{DEFAULT_SPAN_OUT} "
+        "--device {device} --batch_size {batch_size} --guide_head_ckpt {guide_head_ckpt}"
+    )
+    cmd = span_template.format(
+        fasta=str(accepted_fa),
+        outdir=str(outdir),
+        backbone_ckpt=str(args.backbone_ckpt),
+        guide_head_ckpt=str(args.guide_head_ckpt),
+        device=str(args.device),
+        batch_size=str(args.batch_size),
+    )
+    run_shell(cmd, check=True)
+    print(f"[DONE] span inference finished. accepted_fasta={accepted_fa}")
 
     return 0
 
