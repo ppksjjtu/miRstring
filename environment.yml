@@ -1,4 +1,3 @@
-(miRstring) [faye-valentine@sylogin4 AAA整理-new]$ cat environment.yml
 name: miRstring
 channels:
   - pytorch
