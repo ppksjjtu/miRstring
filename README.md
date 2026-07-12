@@ -42,10 +42,10 @@ miRstring/checkpoints/
 └── best_head_guide.pth   # guide-arm head
 ```
 
-Download all three files from the GitHub Release **v0.2.0** (v2 release) and place them in `checkpoints/`. These are the default paths, so normal commands do not need to pass model paths. If your files are somewhere else, use `--ckpt`, `--backbone-ckpt`, `--head-ckpt`, `--guide-head-ckpt`, or `--guide_head_ckpt`.
+Download all three files from the GitHub Release **v1.0.0** and place them in `checkpoints/`. These are the default paths, so normal commands do not need to pass model paths. If your files are somewhere else, use `--ckpt`, `--backbone-ckpt`, `--head-ckpt`, `--guide-head-ckpt`, or `--guide_head_ckpt`.
 
 ```bash
-TAG=v0.2.0 OUT_DIR=checkpoints bash scripts/download_checkpoints.sh
+TAG=v1.0.0 OUT_DIR=checkpoints bash scripts/download_checkpoints.sh
 ```
 
 ## Quick start
